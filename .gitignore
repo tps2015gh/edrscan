@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Generated scan reports
+# These files contain REAL host inventory data collected from Windows machines
+# (hostname, username/domain, hardware model/BIOS, OS build, installed
+# software, running processes, patch state). They are local output artifacts
+# and MUST NOT be published in a public repository.
+# ---------------------------------------------------------------------------
+reports/
+**/edr-report_*
+**/patch-report_*
+latest.html
+latest.json
+latest-patch.html
+latest-patch.json
+
+# ---------------------------------------------------------------------------
+# Compiled binaries / build artifacts (rebuild with build.ps1 instead).
+# Exception: the official VERSIONED release binary is intentionally tracked.
+# Unversioned edrscan.exe, the .exe~ backup and all other binaries stay ignored.
+# ---------------------------------------------------------------------------
+*.exe
+*.exe~
+!/edrscan-v*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.tmp
+*.log
+
+# ---------------------------------------------------------------------------
+# Local secrets / credentials (defense in depth — never commit these)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+id_rsa*
+*.token
+*.secret
+
+# ---------------------------------------------------------------------------
+# Editor / OS clutter
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

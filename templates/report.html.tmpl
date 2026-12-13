@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Inventory — {{.Hostname}}</title>
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#0b1f44; --brand2:#173a7a; --accent:#2563eb;
+    --ok:#047857; --ok-bg:#ecfdf5; --ok-line:#a7f3d0;
+    --warn:#b45309; --warn-bg:#fffbeb; --warn-line:#fde68a;
+    --bad:#b91c1c; --bad-bg:#fef2f2; --bad-line:#fecaca;
+    --info:#1d4ed8; --info-bg:#eff6ff; --info-line:#bfdbfe;
+    --shadow:0 10px 30px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif;
+    font-size:14px; line-height:1.55;
+  }
+  .hero{
+    background:
+      radial-gradient(900px 320px at 85% -10%, rgba(56,189,248,.22), transparent 60%),
+      radial-gradient(700px 300px at 10% 0%, rgba(37,99,235,.35), transparent 55%),
+      linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+    color:#fff; padding:44px 24px 92px;
+  }
+  .hero-inner{max-width:1180px; margin:0 auto}
+  .brandline{display:flex; align-items:center; gap:9px; font-size:11.5px; letter-spacing:.16em; font-weight:700; text-transform:uppercase; color:#bfdbfe}
+  .brandline .dot{width:9px; height:9px; border-radius:50%; background:#34d399; box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+  h1{font-size:30px; line-height:1.2; margin:14px 0 8px; font-weight:750; letter-spacing:-.01em}
+  h1 .hero-host{color:#93c5fd; font-weight:600}
+  .sub{margin:0; color:#cbd5e1; max-width:820px}
+  .hero-badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .pill{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); color:#e2e8f0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600}
+  .pill-green{background:rgba(16,185,129,.16); border-color:rgba(52,211,153,.45); color:#a7f3d0}
+  .pill-amber{background:rgba(245,158,11,.14); border-color:rgba(251,191,36,.4); color:#fde68a}
+  main{max-width:1180px; margin:-56px auto 44px; padding:0 24px}
+  .section{margin-top:22px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden}
+  .card-pad{padding:22px 24px}
+  .section-head{display:flex; align-items:center; gap:11px; margin:0 0 12px}
+  .section-head .num{width:26px; height:26px; border-radius:8px; background:#e0e7ff; color:#3730a3; display:grid; place-items:center; font-size:12px; font-weight:800}
+  .section-head h2{font-size:17px; margin:0; letter-spacing:-.01em}
+  .section-head .hint{color:var(--muted); font-size:12.5px; margin-left:auto}
+  .summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:14px; margin-top:22px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .stat::after{content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--line)}
+  .stat.is-ok::after{background:#10b981}.stat.is-warn::after{background:#f59e0b}.stat.is-bad::after{background:#ef4444}.stat.is-info::after{background:#3b82f6}.stat.is-muted::after{background:#cbd5e1}
+  .stat .k{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:700}
+  .stat .v{font-size:22px; font-weight:750; margin-top:6px; letter-spacing:-.02em; line-height:1.25}
+  .stat .s{font-size:11.5px; color:var(--muted); margin-top:3px}
+  .alerts{display:grid; gap:10px}
+  .alert{display:flex; gap:12px; padding:14px 16px; border-radius:12px; border:1px solid var(--line); background:#fff; border-left-width:4px}
+  .alert .ico{flex:0 0 24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; margin-top:1px}
+  .alert .t{font-weight:700; font-size:13.5px}
+  .alert .d{color:var(--muted); font-size:12.5px; margin-top:2px}
+  .alert.bad{border-left-color:#ef4444; background:var(--bad-bg); border-color:var(--bad-line)}
+  .alert.bad .ico{background:#ef4444}
+  .alert.warn{border-left-color:#f59e0b; background:var(--warn-bg); border-color:var(--warn-line)}
+  .alert.warn .ico{background:#f59e0b}
+  .alert.info{border-left-color:#3b82f6; background:var(--info-bg); border-color:var(--info-line)}
+  .alert.info .ico{background:#3b82f6}
+  .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{display:inline-block; background:#f1f5f9; border:1px solid #e2e8f0; color:#475569; border-radius:999px; padding:2px 9px; font-size:11px; line-height:1.6; white-space:nowrap}
+  .toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px}
+  .search{flex:1 1 260px; min-width:220px; position:relative}
+  .search input{width:100%; padding:9px 12px 9px 34px; border:1px solid var(--line); border-radius:10px; font:inherit; background:#f8fafc; color:var(--ink); outline:none}
+  .search input:focus{border-color:#93c5fd; background:#fff; box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+  .search svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px; height:15px; color:#94a3b8}
+  .btn{border:1px solid var(--line); background:#fff; color:#334155; border-radius:9px; padding:8px 13px; font:inherit; font-weight:600; font-size:12.5px; cursor:pointer}
+  .btn:hover{background:#f8fafc; border-color:#cbd5e1}
+  .table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+  table{width:100%; border-collapse:collapse; font-size:13px; min-width:860px}
+  th,td{text-align:left; padding:11px 13px; vertical-align:top; border-bottom:1px solid var(--line)}
+  thead th{background:#f8fafc; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#475569; font-weight:750; white-space:nowrap; cursor:pointer; user-select:none; position:sticky; top:0}
+  thead th:hover{color:var(--accent)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fbfdff}
+  .pname{font-weight:700; font-size:13.5px}
+  .pvendor{color:var(--muted); font-size:11.5px; margin-top:1px}
+  .ptypes{display:flex; gap:4px; margin-top:6px; flex-wrap:wrap}
+  .tbadge{font-size:9.5px; font-weight:800; letter-spacing:.05em; padding:2px 7px; border-radius:6px; border:1px solid transparent}
+  .t-av{background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe}
+  .t-edr{background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe}
+  .t-xdr{background:#ecfdf5; color:#047857; border-color:#a7f3d0}
+  .status{display:inline-flex; align-items:center; gap:7px; font-weight:700; font-size:12px; padding:3px 10px; border-radius:999px; white-space:nowrap; border:1px solid transparent}
+  .status i{width:7px; height:7px; border-radius:50%; background:currentColor; display:inline-block}
+  .status.ok{color:var(--ok); background:var(--ok-bg); border-color:var(--ok-line)}
+  .status.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .status.bad{color:var(--bad); background:var(--bad-bg); border-color:var(--bad-line)}
+  .status.info{color:var(--info); background:var(--info-bg); border-color:var(--info-line)}
+  .status.muted{color:#475569; background:#f1f5f9; border-color:#e2e8f0}
+  .detail{color:var(--muted); font-size:11px; margin-top:5px; max-width:280px}
+  .sig{font-size:11.5px; font-weight:600}
+  .sig.ok{color:var(--ok)}.sig.warn{color:var(--warn)}.sig.bad{color:var(--bad)}.sig.muted{color:var(--muted)}
+  .ev{min-width:220px}
+  .notes{font-size:11.5px; color:var(--muted); min-width:190px}
+  .notes div{max-width:300px}
+  .kv{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px 22px}
+  .kv .item{padding:10px 0; border-bottom:1px dashed #e8eef7}
+  .kv dt{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:750; margin:0 0 2px}
+  .kv dd{margin:0; font-weight:650; font-size:13.5px; word-break:break-word}
+  .def-status{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+  .def-status .big{font-size:16px; font-weight:750}
+  .flagrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .flag{font-size:11.5px; font-weight:700; border-radius:8px; padding:5px 10px; border:1px solid var(--line); background:#f8fafc; color:#475569}
+  .flag.on{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok)}
+  .flag.off{background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad)}
+  .two-col{display:grid; grid-template-columns:1.05fr .95fr; gap:22px}
+  @media (max-width:900px){.two-col{grid-template-columns:1fr}}
+  .patchbox{background:linear-gradient(160deg,#f8fbff,#f1f5fb); border:1px solid var(--line); border-radius:14px; padding:18px}
+  .patchbox .big{font-size:18px; font-weight:750}
+  .patchbox .row{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed #dbe5f1; font-size:12.5px}
+  .patchbox .row:last-child{border-bottom:none}
+  .patchbox .row span:first-child{color:var(--muted)}
+  .patchbox .row span:last-child{font-weight:650; text-align:right}
+  details{margin-top:12px}
+  details summary{cursor:pointer; font-weight:700; font-size:12.5px; color:#334155; padding:10px 2px; list-style:none; display:flex; align-items:center; gap:8px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"+"; display:grid; place-items:center; width:18px; height:18px; border-radius:5px; background:#e2e8f0; color:#334155; font-size:13px; font-weight:800}
+  details[open] summary::before{content:"–"}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .mono{font-family:"Cascadia Mono",Consolas,monospace; font-size:11.5px}
+  .safety{background:linear-gradient(135deg,#0b1f44,#12305f); color:#dbeafe; border:none}
+  .safety .section-head h2{color:#fff}
+  .safety .section-head .num{background:rgba(255,255,255,.14); color:#dbeafe}
+  .safety ul{margin:8px 0 0; padding-left:18px}
+  .safety li{margin:5px 0; color:#c7d7ee}
+  .safety b{color:#fff}
+  .safety code{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); color:#dbeafe; border-radius:5px; padding:1px 6px}
+  .methods{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:14px}
+  .method .mh{font-weight:750; color:#fff; font-size:12.5px; margin-bottom:4px}
+  .method .md{font-size:11.5px; color:#b6c8e2}
+  .errbox{border-color:var(--warn-line); background:var(--warn-bg)}
+  footer{max-width:1180px; margin:0 auto; padding:10px 24px 40px; color:var(--muted); font-size:11.5px; display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between}
+  .empty{padding:34px 20px; text-align:center; color:var(--muted)}
+  .empty .big{font-size:16px; color:#475569; font-weight:700; margin-bottom:4px}
+  @media print{
+    body{background:#fff; font-size:11pt}
+    .hero{padding:24px 0 30px; background:#0b1f44 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    main{margin:0 auto; padding:0 6px}
+    .toolbar,.btn{display:none !important}
+    .card,.stat{box-shadow:none}
+    .section{page-break-inside:avoid}
+    table{font-size:9.5pt; min-width:0}
+    thead th{position:static}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brandline"><span class="dot"></span> Endpoint Security Inventory</div>
+    <h1>{{.OSName}} <span class="hero-host">· {{.Hostname}}</span></h1>
+    <p class="sub">รายงาน EDR / XDR / Antivirus พร้อมสถานะ sensor · เวอร์ชัน Windows และระดับ patch · จัดเก็บแบบอ่านอย่างเดียว</p>
+    <div class="hero-badges">
+      <span class="pill pill-green">READ-ONLY · ไม่แตะ/ไม่หยุด sensor</span>
+      <span class="pill">สแกนเมื่อ {{.GeneratedAt}}</span>
+      {{if .Elevated}}<span class="pill">สิทธิ์: Administrator</span>{{else}}<span class="pill pill-amber">สิทธิ์: ผู้ใช้ทั่วไป (ข้อมูลอาจไม่ครบ)</span>{{end}}
+      {{if .IsServer}}<span class="pill">Windows Server</span>{{end}}
+    </div>
+  </div>
+</header>
+
+<main>
+  {{if .Alerts}}
+  <section class="section">
+    <div class="section-head"><span class="num">!</span><h2>สิ่งที่ควรทราบ</h2><span class="hint">Alerts &amp; observations</span></div>
+    <div class="alerts">
+      {{range .Alerts}}
+      <div class="alert {{.Class}}">
+        <div class="ico">{{if eq .Class "bad"}}×{{else if eq .Class "warn"}}!{{else}}i{{end}}</div>
+        <div><div class="t">{{.Title}}</div><div class="d">{{.Detail}}</div></div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
+  <section class="summary">
+    <div class="stat {{if gt .Summary.Total 0}}is-ok{{else}}is-bad{{end}}">
+      <div class="k">ผลิตภัณฑ์ที่พบ</div><div class="v">{{.Summary.Total}}</div><div class="s">EDR / XDR / AV / Agent</div>
+    </div>
+    <div class="stat {{if gt .Summary.Active 0}}is-ok{{else}}is-warn{{end}}">
+      <div class="k">ทำงานอยู่</div><div class="v">{{.Summary.Active}}</div><div class="s">Active / Running</div>
+    </div>
+    <div class="stat {{if gt .Summary.AVActive 0}}is-ok{{else}}is-bad{{end}}">
+      <div class="k">Antivirus ที่ทำงาน</div><div class="v">{{.Summary.AVActive}}</div><div class="s">real-time protection</div>
+    </div>
+    <div class="stat {{if gt .Summary.EDR 0}}is-info{{end}}">
+      <div class="k">EDR ที่พบ</div><div class="v">{{.Summary.EDR}}</div><div class="s">Endpoint Detection &amp; Response</div>
+    </div>
+    <div class="stat {{if gt .Summary.XDR 0}}is-info{{end}}">
+      <div class="k">XDR ที่พบ</div><div class="v">{{.Summary.XDR}}</div><div class="s">Extended Detection &amp; Response</div>
+    </div>
+    <div class="stat is-{{.Summary.DefenderClass}}">
+      <div class="k">Microsoft Defender</div><div class="v" style="font-size:15px">{{.Summary.DefenderStatus}}</div><div class="s">สถานะจาก MpComputerStatus</div>
+    </div>
+    <div class="stat is-{{.Summary.PatchClass}}">
+      <div class="k">Patch ล่าสุด</div><div class="v" style="font-size:15px">{{.Summary.LatestPatch}}</div><div class="s">จาก Win32_QuickFixEngineering</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">1</span><h2>ผลิตภัณฑ์ความปลอดภัย</h2><span class="hint">Security products &amp; sensor status</span></div>
+    <div class="card card-pad">
+      {{if .Products}}
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="productSearch" type="search" placeholder="ค้นหาชื่อผลิตภัณฑ์ / สถานะ / หลักฐาน…">
+        </div>
+        <button class="btn" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
+      </div>
+      <div class="table-scroll">
+        <table id="productTable" data-sortable>
+          <thead>
+            <tr>
+              <th data-sort>ผลิตภัณฑ์</th>
+              <th data-sort>สถานะ Sensor</th>
+              <th data-sort>เวอร์ชัน</th>
+              <th data-sort>ลายเซ็น</th>
+              <th data-sort>หลักฐานที่ตรวจพบ</th>
+              <th>หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Products}}
+            <tr>
+              <td>
+                <div class="pname">{{.Name}}</div>
+                {{if ne .Vendor .Name}}<div class="pvendor">{{.Vendor}}</div>{{end}}
+                <div class="ptypes">{{range .Types}}<span class="tbadge {{.Class}}">{{.Label}}</span>{{end}}</div>
+              </td>
+              <td>
+                <span class="status {{.StatusClass}}"><i></i>{{.Status}}</span>
+                <div class="detail">{{.StatusDetail}}</div>
+              </td>
+              <td class="mono">{{.Version}}</td>
+              <td><span class="sig {{.SigClass}}">{{.Signature}}</span></td>
+              <td class="ev"><div class="chips">{{range .Evidence}}<span class="chip">{{.}}</span>{{end}}</div></td>
+              <td class="notes">{{range .Notes}}<div>• {{.}}</div>{{end}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <div class="empty"><div class="big">ไม่พบผลิตภัณฑ์ความปลอดภัย</div><div>ไม่พบข้อมูลจาก Security Center, service, driver, process หรือรายการติดตั้ง</div></div>
+      {{end}}
+    </div>
+  </section>
+
+  {{if .Defender}}
+  <section class="section">
+    <div class="section-head"><span class="num">2</span><h2>Microsoft Defender</h2><span class="hint">รายละเอียดจาก Get-MpComputerStatus</span></div>
+    <div class="card card-pad">
+      <div class="def-status">
+        <span class="status {{.Defender.StatusClass}}"><i></i>{{.Defender.Status}}</span>
+        <span class="big">{{.Defender.ProductVersion}}</span>
+        <span class="muted small">Engine {{.Defender.EngineVersion}}</span>
+      </div>
+      <div class="kv">
+        <div class="item"><dt>AMRunningMode</dt><dd>{{.Defender.Mode}}</dd></div>
+        <div class="item"><dt>Antivirus Signature</dt><dd>{{.Defender.SignatureVersion}}</dd></div>
+        <div class="item"><dt>ลายเซ็นอัปเดตล่าสุด</dt><dd>{{.Defender.SignatureUpdated}} <span class="muted">({{.Defender.SignatureAge}})</span></dd></div>
+        <div class="item"><dt>Tamper Protection</dt><dd>{{if .Defender.Tamper}}เปิดใช้งาน{{else}}ปิด{{end}} <span class="muted small">{{.Defender.TamperSource}}</span></dd></div>
+        <div class="item"><dt>Quick scan</dt><dd>{{.Defender.QuickScanAge}}</dd></div>
+        <div class="item"><dt>Full scan</dt><dd>{{.Defender.FullScanAge}}</dd></div>
+        <div class="item"><dt>Exclusions</dt><dd>{{.Defender.Exclusions}}</dd></div>
+      </div>
+      <div class="flagrow">
+        <span class="flag {{if .Defender.Realtime}}on{{else}}off{{end}}">Real-time {{if .Defender.Realtime}}ON{{else}}OFF{{end}}</span>
+        <span class="flag {{if .Defender.Behavior}}on{{else}}off{{end}}">Behavior Monitor {{if .Defender.Behavior}}ON{{else}}OFF{{end}}</span>
+        <span class="flag {{if .Defender.IOAV}}on{{else}}off{{end}}">IOAV {{if .Defender.IOAV}}ON{{else}}OFF{{end}}</span>
+        <span class="flag {{if .Defender.Tamper}}on{{else}}off{{end}}">Tamper {{if .Defender.Tamper}}ON{{else}}OFF{{end}}</span>
+      </div>
+      {{if .Defender.Notes}}
+      <details>
+        <summary>หมายเหตุ Defender</summary>
+        <ul class="small muted" style="margin:6px 0 0 18px; padding:0">
+          {{range .Defender.Notes}}<li>{{.}}</li>{{end}}
+        </ul>
+      </details>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
+  <section class="section">
+    <div class="section-head"><span class="num">3</span><h2>Windows เวอร์ชัน และ Patch</h2><span class="hint">OS build &amp; patch level</span></div>
+    <div class="two-col">
+      <div class="card card-pad">
+        <div class="kv" style="grid-template-columns:1fr 1fr">
+          <div class="item"><dt>ระบบปฏิบัติการ</dt><dd>{{.OSName}}</dd></div>
+          <div class="item"><dt>รุ่น (DisplayVersion)</dt><dd>{{.OSDisplayVersion}}</dd></div>
+          <div class="item"><dt>Build (รวม UBR)</dt><dd class="mono">{{.OSBuild}}</dd></div>
+          <div class="item"><dt>Kernel version</dt><dd class="mono">{{.OSVersionFull}}</dd></div>
+          <div class="item"><dt>สถาปัตยกรรม</dt><dd>{{.OSArch}}</dd></div>
+          <div class="item"><dt>ติดตั้งเมื่อ</dt><dd>{{.InstallDate}}</dd></div>
+          <div class="item"><dt>Uptime</dt><dd>{{.Uptime}}</dd></div>
+          <div class="item"><dt>RAM</dt><dd>{{.RAM}}</dd></div>
+          <div class="item"><dt>ผู้ผลิต / รุ่น</dt><dd>{{.Manufacturer}} {{.Model}}</dd></div>
+          <div class="item"><dt>BIOS</dt><dd>{{.BIOS}}</dd></div>
+          <div class="item"><dt>Locale / Timezone</dt><dd>{{.Locale}} · {{.TimeZone}}</dd></div>
+          <div class="item"><dt>ผู้ใช้ที่สแกน</dt><dd>{{.UserName}} @ {{.Domain}}</dd></div>
+        </div>
+      </div>
+      <div>
+        <div class="patchbox">
+          <div class="k small muted" style="font-weight:700; letter-spacing:.08em; text-transform:uppercase">Patch ล่าสุดที่พบ</div>
+          <div class="big">{{if .LatestHotfixID}}{{.LatestHotfixID}}{{else}}ไม่พบข้อมูล{{end}}</div>
+          <div class="row"><span>วันที่ติดตั้ง</span><span>{{if .LatestHotfixDate}}{{.LatestHotfixDate}}{{else}}—{{end}}</span></div>
+          <div class="row"><span>อายุ patch</span><span class="sig {{.PatchAgeClass}}">{{if .PatchAgeKnown}}{{.PatchAgeDays}} วัน{{else}}ไม่ทราบ{{end}}</span></div>
+          <div class="row"><span>จำนวน hotfix ทั้งหมด</span><span>{{.HotfixCount}} รายการ</span></div>
+          <div class="row"><span>รอรีบูต</span><span class="sig {{if .PendingReboot}}warn{{else}}ok{{end}}">{{if .PendingReboot}}ใช่{{else}}ไม่ใช่{{end}}</span></div>
+        </div>
+        {{if .PendingReboot}}
+        <div class="alert warn" style="margin-top:12px">
+          <div class="ico">!</div>
+          <div><div class="t">มีรายการรอรีบูต</div><div class="d">{{range .PendingReasons}}{{.}} · {{end}}</div></div>
+        </div>
+        {{end}}
+      </div>
+    </div>
+
+    <p class="small muted" style="margin:12px 2px 0">* จำนวน patch ที่ยังไม่ได้ติดตั้ง ตรวจได้จากเมนู 4 (เชื่อมต่อ Windows Update/WSUS) — การสแกนหน้านี้ทำงานแบบ offline</p>
+
+    {{if .Hotfixes}}
+    <div class="card card-pad" style="margin-top:16px">
+      <details>
+        <summary>รายการ Hotfix / Patch ({{.HotfixCount}} รายการ)</summary>
+        <div class="table-scroll" style="margin-top:10px">
+          <table data-sortable style="min-width:600px">
+            <thead><tr><th data-sort>KB</th><th data-sort>รายละเอียด</th><th data-sort>ติดตั้งเมื่อ</th><th>ติดตั้งโดย</th></tr></thead>
+            <tbody>
+              {{range .Hotfixes}}
+              <tr><td class="mono" style="font-weight:700">{{.ID}}</td><td>{{.Description}}</td><td>{{.InstalledOn}}</td><td class="muted">{{.InstalledBy}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+    {{end}}
+  </section>
+
+  {{if .Services}}
+  <section class="section">
+    <div class="section-head"><span class="num">4</span><h2>Security Services</h2><span class="hint">สถานะ service ที่เกี่ยวข้อง</span></div>
+    <div class="card card-pad">
+      <div class="table-scroll">
+        <table data-sortable style="min-width:700px">
+          <thead><tr><th data-sort>Service</th><th data-sort>ชื่อที่แสดง</th><th data-sort>สถานะ</th><th data-sort>Start mode</th></tr></thead>
+          <tbody>
+            {{range .Services}}
+            <tr><td class="mono" style="font-weight:650">{{.Name}}</td><td>{{.DisplayName}}</td><td><span class="status {{.StateClass}}"><i></i>{{.State}}</span></td><td>{{.StartMode}}</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  {{end}}
+
+  {{if .Drivers}}
+  <section class="section">
+    <div class="section-head"><span class="num">5</span><h2>Security Drivers</h2><span class="hint">kernel filter / sensor drivers</span></div>
+    <div class="card card-pad">
+      <div class="table-scroll">
+        <table data-sortable style="min-width:620px">
+          <thead><tr><th data-sort>Driver</th><th data-sort>สถานะ</th><th data-sort>Start mode</th></tr></thead>
+          <tbody>
+            {{range .Drivers}}
+            <tr><td class="mono" style="font-weight:650">{{.Name}}</td><td><span class="status {{.StateClass}}"><i></i>{{.State}}</span></td><td>{{.StartMode}}</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  {{end}}
+
+  <section class="section">
+    <div class="card card-pad safety">
+      <div class="section-head"><span class="num">✓</span><h2>ความปลอดภัยในการเก็บข้อมูล</h2><span class="hint" style="color:#93c5fd">read-only by design</span></div>
+      <p style="margin:4px 0 0; color:#dbeafe">เครื่องมือนี้ <b>ไม่เริ่ม / ไม่หยุด / ไม่ติดตั้ง / ไม่ถอน / ไม่ตั้งค่าใหม่</b> ให้กับ service, driver, process หรือ sensor ใด ๆ ทั้งสิ้น — เก็บเฉพาะข้อมูลที่มีอยู่แล้วในระบบ</p>
+      <ul>
+        <li>อ่านสถานะจาก Windows Security Center (WMI) และ Defender cmdlets แบบสอบถามเท่านั้น</li>
+        <li>อ่านรายการ service / driver / process / installed software / registry / hotfix</li>
+        <li>ไม่มีการเรียกคำสั่ง <code>Start-Service</code>, <code>Stop-Service</code>, <code>sc start/stop</code>, <code>Set-MpPreference</code>, <code>netsh</code> หรือแก้ registry</li>
+        <li>ไม่มีการเชื่อมต่อเครือข่าย และไม่ส่งข้อมูลออกจากเครื่อง</li>
+      </ul>
+      <div class="methods">
+        <div class="method"><div class="mh">สถานะ Sensor</div><div class="md">รวมจาก WSC productState, service state, process ที่กำลังรัน และ Defender status — เป็น snapshot ณ เวลาที่สแกน</div></div>
+        <div class="method"><div class="mh">EDR / XDR</div><div class="md">จับคู่ชื่อผลิตภัณฑ์, service, driver, process และรายการติดตั้งกับฐานข้อมูลผู้ผลิต (CrowdStrike, SentinelOne, Cortex XDR, Trellix, Sophos, Trend Micro ฯลฯ)</div></div>
+        <div class="method"><div class="mh">Windows / Patch</div><div class="md">จาก Win32_OperatingSystem, registry CurrentVersion (DisplayVersion + UBR) และ Win32_QuickFixEngineering</div></div>
+        <div class="method"><div class="mh">ข้อจำกัด</div><div class="md">ผลิตภัณฑ์บางตัวไม่ลงทะเบียนกับ WSC หรือซ่อน service — ควรตรวจสอบซ้ำด้วย console ของผู้ผลิตหากต้องการยืนยัน</div></div>
+      </div>
+    </div>
+  </section>
+
+  {{if .Errors}}
+  <section class="section">
+    <div class="card card-pad errbox">
+      <div class="section-head" style="margin-bottom:6px"><span class="num">!</span><h2>Collector notes</h2></div>
+      <ul class="small" style="margin:0 0 0 18px; padding:0">{{range .Errors}}<li>{{.}}</li>{{end}}</ul>
+    </div>
+  </section>
+  {{end}}
+</main>
+
+<footer>
+  <div>EDR/XDR/AV Inventory v{{.ToolVersion}} · สแกนเมื่อ {{.GeneratedAt}} · ใช้เวลา {{.Duration}} · PowerShell {{.PSVersion}}</div>
+  <div>{{.Hostname}} · {{.UserName}} · {{.GeneratedAtUTC}}</div>
+</footer>
+
+<script>
+(function () {
+  function bindFilter(input, table) {
+    if (!input || !table) return;
+    input.addEventListener('input', function () {
+      var q = input.value.toLowerCase().trim();
+      Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
+        row.style.display = row.innerText.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+  }
+  bindFilter(document.getElementById('productSearch'), document.getElementById('productTable'));
+
+  Array.prototype.forEach.call(document.querySelectorAll('th[data-sort]'), function (th) {
+    th.addEventListener('click', function () {
+      var table = th.closest('table');
+      if (!table || !table.tBodies.length) return;
+      var idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+      var tbody = table.tBodies[0];
+      var rows = Array.prototype.slice.call(tbody.rows);
+      var asc = th.dataset.dir !== 'asc';
+      th.dataset.dir = asc ? 'asc' : 'desc';
+      rows.sort(function (a, b) {
+        var x = (a.cells[idx] ? a.cells[idx].innerText : '').trim();
+        var y = (b.cells[idx] ? b.cells[idx].innerText : '').trim();
+        return x.localeCompare(y, 'th', { numeric: true, sensitivity: 'base' }) * (asc ? 1 : -1);
+      });
+      rows.forEach(function (r) { tbody.appendChild(r); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

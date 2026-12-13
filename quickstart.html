@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDR/XDR/AV Inventory — Quick Start</title>
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#0b1f44; --brand2:#173a7a; --accent:#2563eb;
+    --ok:#047857; --ok-bg:#ecfdf5; --ok-line:#a7f3d0;
+    --warn:#b45309; --warn-bg:#fffbeb; --warn-line:#fde68a;
+    --bad:#b91c1c; --bad-bg:#fef2f2; --bad-line:#fecaca;
+    --info:#1d4ed8; --info-bg:#eff6ff; --info-line:#bfdbfe;
+    --shadow:0 10px 30px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif; font-size:14.5px; line-height:1.65}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .hero{
+    background:
+      radial-gradient(900px 340px at 88% -10%, rgba(56,189,248,.22), transparent 60%),
+      radial-gradient(720px 320px at 8% 0%, rgba(37,99,235,.38), transparent 55%),
+      linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+    color:#fff; padding:48px 24px 96px;
+  }
+  .hero-inner{max-width:1060px; margin:0 auto}
+  .brandline{display:flex; align-items:center; gap:9px; font-size:11.5px; letter-spacing:.16em; font-weight:700; text-transform:uppercase; color:#bfdbfe}
+  .brandline .dot{width:9px; height:9px; border-radius:50%; background:#34d399; box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+  h1{font-size:38px; line-height:1.18; margin:16px 0 10px; font-weight:800; letter-spacing:-.02em}
+  h1 .thin{color:#93c5fd; font-weight:600}
+  .sub{margin:0; color:#cbd5e1; max-width:760px; font-size:15.5px}
+  .hero-badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .pill{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); color:#e2e8f0; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600}
+  .pill-green{background:rgba(16,185,129,.16); border-color:rgba(52,211,153,.45); color:#a7f3d0}
+  main{max-width:1060px; margin:-60px auto 50px; padding:0 24px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow)}
+  .card-pad{padding:26px 28px}
+  .overview{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px}
+  @media (max-width:760px){.overview{grid-template-columns:1fr}}
+  .mini{padding:18px 20px; border-radius:14px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow)}
+  .mini .k{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:750}
+  .mini .v{font-size:17px; font-weight:750; margin-top:4px; letter-spacing:-.01em}
+  .mini .s{font-size:11.5px; color:var(--muted); margin-top:2px}
+  .section{margin-top:26px}
+  .section-head{display:flex; align-items:center; gap:11px; margin:0 0 12px}
+  .section-head .num{width:28px; height:28px; border-radius:9px; background:#e0e7ff; color:#3730a3; display:grid; place-items:center; font-size:12.5px; font-weight:800; flex:0 0 28px}
+  .section-head h2{font-size:19px; margin:0; letter-spacing:-.01em}
+  .section-head .hint{color:var(--muted); font-size:12.5px; margin-left:auto}
+  .steps{display:grid; gap:14px; counter-reset:step}
+  .step{display:grid; grid-template-columns:44px 1fr; gap:14px; padding:16px 18px; border:1px solid var(--line); border-radius:13px; background:#fbfdff}
+  .step .n{counter-increment:step; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#1d4ed8,#0ea5e9); color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px}
+  .step .n::before{content:counter(step)}
+  .step .t{font-weight:750; font-size:14px; margin-bottom:2px}
+  .step .d{color:var(--muted); font-size:12.5px}
+  code,pre{font-family:"Cascadia Mono",Consolas,"Courier New",monospace}
+  code{background:#f1f5f9; border:1px solid #e2e8f0; border-radius:5px; padding:1px 6px; font-size:12px; color:#0f172a}
+  pre{background:#0b1220; color:#dbeafe; border-radius:12px; padding:16px 18px; overflow-x:auto; font-size:12.5px; line-height:1.7; border:1px solid #1e293b}
+  pre .c{color:#64748b}
+  pre .g{color:#86efac}
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+  table{width:100%; border-collapse:collapse; font-size:13px; min-width:560px}
+  th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:#f8fafc; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#475569; font-weight:750; white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fbfdff}
+  td code{white-space:nowrap}
+  .callout{border-radius:13px; padding:16px 18px; border:1px solid var(--line); display:flex; gap:12px; margin-top:14px}
+  .callout .ico{flex:0 0 24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; margin-top:1px}
+  .callout .t{font-weight:750; font-size:13.5px}
+  .callout .d{color:var(--muted); font-size:12.5px; margin-top:1px}
+  .callout.ok{background:var(--ok-bg); border-color:var(--ok-line); border-left:4px solid #10b981}
+  .callout.ok .ico{background:#10b981}
+  .callout.warn{background:var(--warn-bg); border-color:var(--warn-line); border-left:4px solid #f59e0b}
+  .callout.warn .ico{background:#f59e0b}
+  .callout.bad{background:var(--bad-bg); border-color:var(--bad-line); border-left:4px solid #ef4444}
+  .callout.bad .ico{background:#ef4444}
+  .callout.info{background:var(--info-bg); border-color:var(--info-line); border-left:4px solid #3b82f6}
+  .callout.info .ico{background:#3b82f6}
+  .safety{background:linear-gradient(135deg,#0b1f44,#12305f); color:#dbeafe; border:none; box-shadow:var(--shadow)}
+  .safety .section-head h2{color:#fff}
+  .safety .section-head .num{background:rgba(255,255,255,.14); color:#dbeafe}
+  .safety p{color:#dbeafe}
+  .safety ul{margin:8px 0 0; padding-left:20px}
+  .safety li{margin:6px 0; color:#c7d7ee}
+  .safety b{color:#fff}
+  .safety code{background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.12); color:#dbeafe}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  .box{padding:18px 20px; border:1px solid var(--line); border-radius:13px; background:#fbfdff}
+  .box h3{margin:0 0 6px; font-size:14px}
+  .box p{margin:0; color:var(--muted); font-size:12.5px}
+  ul.clean{margin:8px 0 0; padding-left:20px; color:#334155; font-size:13px}
+  ul.clean li{margin:5px 0}
+  .kbd{display:inline-block; border:1px solid #cbd5e1; border-bottom-width:2px; background:#fff; border-radius:6px; padding:0 7px; font-family:inherit; font-size:12px; font-weight:700; color:#334155}
+  .tiny{font-size:11.5px; color:var(--muted)}
+  .divider{height:1px; background:var(--line); margin:18px 0}
+  footer{max-width:1060px; margin:0 auto; padding:0 24px 44px; color:var(--muted); font-size:11.5px; display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between}
+  @media print{
+    body{background:#fff}
+    .hero{padding:24px 0 30px; background:#0b1f44 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    main{margin:0 auto; padding:0 6px}
+    .card,.mini{box-shadow:none}
+    .section{page-break-inside:avoid}
+    pre{background:#f8fafc; color:#0f172a; border-color:#e2e8f0}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brandline"><span class="dot"></span> Quick Start Guide · v1.0</div>
+    <h1>EDR / XDR / Antivirus Inventory<br><span class="thin">อ่านอย่างเดียว · เป็นมิตรกับ sensor ทุกตัว</span></h1>
+    <p class="sub">โปรแกรม Go ขนาดเล็กสำหรับตรวจว่าคอมพิวเตอร์มี EDR / XDR / Antivirus อะไรบ้าง ทำงานอยู่หรือไม่ พร้อมเวอร์ชัน Windows และระดับ patch แล้วสร้างรายงาน HTML แบบไฟล์เดียว พร้อมไฟล์ JSON ของข้อมูลดิบ</p>
+    <div class="hero-badges">
+      <span class="pill pill-green">READ-ONLY · ไม่เริ่ม/ไม่หยุด sensor</span>
+      <span class="pill">Single .exe · ไม่ต้องติดตั้ง</span>
+      <span class="pill">รองรับ Windows 10 / 11 / Server</span>
+      <span class="pill">HTML + JSON ภาษาไทย</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="overview">
+    <div class="mini"><div class="k">STEP 1</div><div class="v">รัน edrscan.exe</div><div class="s">คลิกขวา → Run as administrator (แนะนำ)</div></div>
+    <div class="mini"><div class="k">STEP 2</div><div class="v">เลือกเมนู 1</div><div class="s">Full scan + HTML report</div></div>
+    <div class="mini"><div class="k">STEP 3</div><div class="v">เปิดรายงาน HTML/JSON</div><div class="s">reports\edr-report_&lt;HOST&gt;_&lt;วันเวลา&gt;.html + .json</div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">1</span><h2>เริ่มใช้งานใน 3 นาที</h2><span class="hint">Getting started</span></div>
+    <div class="card card-pad">
+      <div class="steps">
+        <div class="step">
+          <div class="n"></div>
+          <div>
+            <div class="t">วางไฟล์ <code>edrscan.exe</code> ไว้ที่โฟลเดอร์ที่เขียนไฟล์ได้</div>
+            <div class="d">เช่น <code>C:\Tools\EDRScan\</code> หรือ Desktop — โปรแกรมจะสร้างโฟลเดอร์ <code>reports\</code> ข้างไฟล์ exe โดยอัตโนมัติ</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div>
+            <div class="t">เปิด Command Prompt / Windows Terminal แล้วรัน</div>
+            <div class="d"><code>edrscan.exe</code> — หรือดับเบิลคลิกไฟล์ก็ได้ จะเห็นเมนูตัวเลข</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div>
+            <div class="t">เลือก <span class="kbd">1</span> เพื่อสแกนทั้งหมด</div>
+            <div class="d">รอประมาณ 5–20 วินาที (ขึ้นกับจำนวน service และ hotfix) แล้วรายงาน HTML จะถูกสร้างและถามว่าต้องการเปิดในเบราว์เซอร์หรือไม่</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div>
+            <div class="t">อ่านรายงาน หรือส่งต่อเป็นไฟล์เดียว</div>
+            <div class="d">รายงานเป็น HTML self-contained (CSS/JS ฝังในไฟล์) เปิดได้ทุกเครื่อง ไม่ต้องต่อเน็ต และพิมพ์เป็น PDF ได้จากเบราว์เซอร์ — มีไฟล์ JSON ชื่อและวันเวลาเดียวกันสร้างคู่กันเสมอ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="ico">i</div>
+        <div>
+          <div class="t">แนะนำให้รันแบบ Administrator</div>
+          <div class="d">เพื่อให้อ่าน process path และสถานะ Defender ได้ครบขึ้น แต่โปรแกรมยังทำงานได้ด้วยสิทธิ์ผู้ใช้ทั่วไป (ข้อมูลบางส่วนอาจแสดง “ไม่ทราบ”)</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="tiny">ตัวอย่างหน้าจอเมนู</div>
+<pre><span class="c">  ====================================================================</span>
+   <b>EDR / XDR / ANTIVIRUS INVENTORY</b>   v1.0
+   <span class="g">READ-ONLY</span> · ตรวจสถานะโดยไม่แตะ/ไม่หยุด sensor
+  <span class="c">  ====================================================================</span>
+
+   <b>เมนูหลัก</b>  /  Main menu
+
+   [1]  Full scan + HTML/JSON    สแกนทั้งหมด (EDR/XDR/AV + Windows + patch)
+   [2]  Security products only    ดูเฉพาะ EDR / XDR / Antivirus และสถานะ
+   [3]  Windows &amp; patch only      ดูเวอร์ชัน Windows และรายการ patch ที่ติดตั้ง
+   [4]  Patch status &amp; missing  patch ล่าสุด + จำนวนที่ยังไม่ได้ติดตั้ง
+   [5]  Open latest report        เปิดรายงาน EDR HTML ล่าสุด
+   [6]  Quick start guide         เปิดคู่มือ quickstart.html
+   [7]  Safety &amp; help            ความปลอดภัย แหล่งข้อมูล และข้อจำกัด
+   [0]  Exit                      ออกจากโปรแกรม
+
+   เลือกตัวเลข (0-7) แล้วกด Enter &gt; <span class="g">1</span></pre>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">2</span><h2>เมนูทั้งหมด</h2><span class="hint">CLI menu</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:70px">ตัวเลข</th><th>เมนู</th><th>ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td><span class="kbd">1</span></td><td>Full scan + HTML/JSON</td><td>สแกนครบทุกด้าน แสดงสรุปบนหน้าจอ และสร้างรายงาน HTML + JSON</td></tr>
+          <tr><td><span class="kbd">2</span></td><td>Security products only</td><td>เน้นตาราง EDR/XDR/AV + สถานะ พร้อมรายงาน HTML (ยังเก็บข้อมูลครบ)</td></tr>
+          <tr><td><span class="kbd">3</span></td><td>Windows &amp; patch only</td><td>เน้นเวอร์ชัน Windows, build, patch ล่าสุด และสถานะรอรีบูต</td></tr>
+          <tr><td><span class="kbd">4</span></td><td>Patch status &amp; missing</td><td><b>patch ล่าสุด + จำนวน patch ที่ยังไม่ได้ติดตั้ง</b> แยก security/driver/feature/definition พร้อมรายงาน HTML + JSON</td></tr>
+          <tr><td><span class="kbd">5</span></td><td>Open latest report</td><td>เปิด <code>reports\latest.html</code> หรือรายงาน EDR ล่าสุด</td></tr>
+          <tr><td><span class="kbd">6</span></td><td>Quick start guide</td><td>เปิดไฟล์คู่มือนี้ (ถ้าไม่มีจะแตกไฟล์สำรองให้อัตโนมัติ)</td></tr>
+          <tr><td><span class="kbd">7</span></td><td>Safety &amp; help</td><td>อธิบายความปลอดภัย แหล่งข้อมูล และข้อจำกัด</td></tr>
+          <tr><td><span class="kbd">0</span></td><td>Exit</td><td>ออกจากโปรแกรม (ไม่มีการเปลี่ยนแปลงใด ๆ กับระบบ)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">★</span><h2>Patch ล่าสุด + patch ที่ยังไม่ได้ติดตั้ง (เมนู 4)</h2><span class="hint">patch status</span></div>
+    <div class="card card-pad">
+      <div class="grid2">
+        <div class="box">
+          <h3>ตอบคำถามอะไร</h3>
+          <p>
+            • <b>patch ล่าสุดที่ติดตั้งแล้ว</b> คือ KB อะไร วันที่เท่าไร และผ่านมากี่วัน<br>
+            • <b>ยังไม่ได้ติดตั้งกี่ patch</b> พร้อมแยกเป็น security / driver / feature upgrade / definition<br>
+            • patch ไหนต้องรีบูต และเครื่องมีรายการรอรีบูตหรือไม่
+          </p>
+        </div>
+        <div class="box">
+          <h3>นับอย่างไร</h3>
+          <p>ใช้ Windows Update Agent (<code>Microsoft.Update.Session</code>) ค้นหา <code>IsInstalled=0 and IsHidden=0</code> ตามแหล่งอัปเดตที่เครื่องตั้งไว้ (Windows Update หรือ WSUS) — เป็นการอ่าน metadata เท่านั้น</p>
+        </div>
+      </div>
+      <div class="callout info" style="margin-top:16px">
+        <div class="ico">i</div>
+        <div>
+          <div class="t">เมนูนี้ใช้อินเทอร์เน็ต/WSUS แต่ไม่ติดตั้งอะไร</div>
+          <div class="d">ต่างจากการสแกน EDR (เมนู 1–3) ที่ทำงาน offline — เมนู 4 จะเชื่อมต่อ Windows Update/WSUS เพื่อนับ patch ที่ขาด ไม่ดาวน์โหลด/ติดตั้ง/ซ่อน update และไม่แตะ sensor ของ EDR/AV</div>
+        </div>
+      </div>
+      <p class="tiny" style="margin:12px 0 0">ไฟล์ที่ได้: <code>reports\patch-report_&lt;HOST&gt;_&lt;วันเวลา&gt;.html</code> + <code>.json</code> และ <code>latest-patch.html / latest-patch.json</code></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">3</span><h2>รายงาน HTML มีอะไรบ้าง</h2><span class="hint">What you get</span></div>
+    <div class="card card-pad">
+      <div class="grid2">
+        <div class="box">
+          <h3>สรุปผู้บริหาร</h3>
+          <p>จำนวนผลิตภัณฑ์ที่พบ, ตัวที่ทำงานอยู่, จำนวน AV ที่ป้องกัน real-time, จำนวน EDR/XDR, สถานะ Defender และ patch ล่าสุด</p>
+        </div>
+        <div class="box">
+          <h3>ตารางผลิตภัณฑ์ + สถานะ</h3>
+          <p>ชื่อผลิตภัณฑ์ ผู้ผลิต ป้าย AV/EDR/XDR สถานะ (Active / Passive / Running / Stopped / Disabled / Installed) พร้อมหลักฐานที่ตรวจพบ เช่น service, driver, process, Security Center</p>
+        </div>
+        <div class="box">
+          <h3>Windows &amp; Patch</h3>
+          <p>รุ่น Windows (เช่น Windows 11 Pro 25H2), build + UBR, kernel version, วันที่ติดตั้ง, uptime, RAM, hotfix ล่าสุดและอายุ patch, สถานะ pending reboot</p>
+        </div>
+        <div class="box">
+          <h3>หลักฐานเชิงเทคนิค</h3>
+          <p>ตาราง security services และ drivers ที่เกี่ยวข้อง, รายละเอียด Defender (RTP, Tamper, signature, exclusions), และรายการ hotfix ทั้งหมด</p>
+        </div>
+      </div>
+
+      <div class="callout ok" style="margin-top:18px">
+        <div class="ico">✓</div>
+        <div>
+          <div class="t">HTML ไฟล์เดียว + JSON คู่กัน</div>
+          <div class="d">HTML ไม่มี asset ภายนอก ไม่โหลดฟอนต์/สคริปต์จากอินเทอร์เน็ต เปิดได้แบบ offline และแนบส่งทางอีเมลได้ทันที ส่วน JSON ใช้ต่อยอดกับ SIEM / automation ได้</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="card card-pad safety">
+      <div class="section-head"><span class="num">✓</span><h2>ความปลอดภัย: ไม่แตะ sensor</h2><span class="hint" style="color:#93c5fd">read-only by design</span></div>
+      <p style="margin:4px 0 0">โปรแกรมนี้ถูกออกแบบมาเพื่อ <b>ไม่รบกวน</b> EDR / XDR / Antivirus ที่ติดตั้งอยู่:</p>
+      <ul>
+        <li>ไม่อ่าน memory, ไม่ inject DLL, ไม่โหลด/ถอด driver และไม่แตะ process ของ sensor</li>
+        <li>ไม่เรียก <code>Start-Service</code>, <code>Stop-Service</code>, <code>sc start</code>, <code>sc stop</code></li>
+        <li>ไม่เรียก <code>Set-MpPreference</code>, <code>netsh</code> หรือคำสั่งที่เปลี่ยน configuration ใด ๆ</li>
+        <li>ไม่แก้ registry, ไม่ติดตั้ง/ถอนโปรแกรม และไม่ส่งข้อมูลออกเครือข่าย (ยกเว้นเมนู 4 ที่สอบถาม Windows Update/WSUS ตามนโยบายเครื่อง)</li>
+        <li>เรียก PowerShell หนึ่งครั้งแบบซ่อนหน้าต่าง เพื่อ <b>อ่าน</b> ข้อมูลที่มีอยู่แล้วเท่านั้น</li>
+        <li>ผลลัพธ์เขียนเป็นไฟล์ JSON ชั่วคราวและ HTML ในโฟลเดอร์รายงาน แล้วลบไฟล์ชั่วคราวทิ้ง</li>
+      </ul>
+      <div class="callout info" style="margin-top:16px; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14)">
+        <div class="ico">i</div>
+        <div>
+          <div class="t" style="color:#fff">หมายเหตุเรื่อง EDR monitoring</div>
+          <div class="d" style="color:#c7d7ee">องค์กรบางแห่งอาจบันทึกการเรียก PowerShell เป็น event ปกติของระบบ (telemetry) ซึ่งไม่ใช่การเปลี่ยนแปลงสถานะใด ๆ หากมีข้อกำหนดเข้มงวด ควรแจ้งทีม Security ก่อนรัน</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">4</span><h2>แหล่งข้อมูลที่อ่าน</h2><span class="hint">Data sources (read-only)</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>แหล่งข้อมูล</th><th>นำมาใช้ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td><code>root\SecurityCenter2</code> · AntiVirusProduct / AntiSpywareProduct</td><td>รายชื่อ AV ที่ Windows ลงทะเบียน + productState (เปิด/ปิด, ลายเซ็น)</td></tr>
+          <tr><td><code>Get-MpComputerStatus</code> / <code>MSFT_MpComputerStatus</code></td><td>สถานะ Defender โดยละเอียด: RTP, Tamper, signature, running mode</td></tr>
+          <tr><td><code>Get-MpPreference</code></td><td>จำนวน exclusions และค่าตั้งที่เกี่ยวข้อง (อ่านค่าเท่านั้น)</td></tr>
+          <tr><td><code>Win32_Service</code> / <code>Win32_SystemDriver</code></td><td>สถานะ service/driver ของผลิตภัณฑ์ความปลอดภัย</td></tr>
+          <tr><td><code>Get-Process</code> (Win32_Process)</td><td>process ของ sensor ที่กำลังทำงาน</td></tr>
+          <tr><td>Registry Uninstall keys</td><td>รายการซอฟต์แวร์ที่ติดตั้ง + เวอร์ชัน</td></tr>
+          <tr><td><code>HKLM\…\CurrentVersion</code></td><td>ProductName, DisplayVersion, CurrentBuild, UBR, EditionID, InstallDate</td></tr>
+          <tr><td><code>Win32_OperatingSystem</code></td><td>Caption, Version, LastBootUpTime, ProductType, Architecture</td></tr>
+          <tr><td><code>Win32_QuickFixEngineering</code></td><td>รายการ hotfix/KB และวันที่ติดตั้ง</td></tr>
+          <tr><td>Registry reboot-pending keys</td><td>สถานะ CBS / Windows Update / PendingFileRenameOperations</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">5</span><h2>โหมด Command Line</h2><span class="hint">สำหรับ automation / scheduled task</span></div>
+    <div class="card card-pad">
+<pre><span class="c">:: สแกนแล้วออกทันที (ไม่แสดงเมนู)</span>
+edrscan.exe -auto
+
+<span class="c">:: กำหนด path รายงานเอง (JSON จะเป็น C:\Reports\pc01.json ให้อัตโนมัติ)</span>
+edrscan.exe -auto -out C:\Reports\pc01.html
+
+<span class="c">:: เปิดรายงานเมื่อเสร็จ + กำหนด path JSON เอง</span>
+edrscan.exe -auto -open -json C:\Reports\raw-pc01.json
+
+<span class="c">:: ตรวจ patch ล่าสุด + จำนวน patch ที่ยังไม่ได้ติดตั้ง (WU/WSUS)</span>
+edrscan.exe -patchcheck
+edrscan.exe -patchcheck -open
+
+<span class="c">:: เปิดคู่มือ / ดูเวอร์ชัน</span>
+edrscan.exe -quickstart
+edrscan.exe -version</pre>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th style="width:150px">Flag</th><th>ความหมาย</th></tr></thead>
+          <tbody>
+            <tr><td><code>-auto</code></td><td>สแกนทันที สร้างรายงาน HTML + JSON แล้วจบโปรแกรม (exit code 0 = สำเร็จ)</td></tr>
+            <tr><td><code>-patchcheck</code></td><td>ตรวจ patch ที่ขาดกับ Windows Update/WSUS และสร้างรายงาน patch HTML + JSON (ใช้อินเทอร์เน็ต/WSUS)</td></tr>
+            <tr><td><code>-out &lt;path&gt;</code></td><td>กำหนดชื่อ/ที่อยู่ไฟล์ HTML (ถ้าไม่ลงท้าย .html จะเติมให้)</td></tr>
+            <tr><td><code>-open</code></td><td>เปิดรายงานด้วยเบราว์เซอร์เริ่มต้นหลังสแกนเสร็จ</td></tr>
+            <tr><td><code>-json &lt;path&gt;</code></td><td>กำหนด path ของไฟล์ JSON เอง (ถ้าไม่ระบุ จะสร้างชื่อเดียวกับ HTML แต่เป็น <code>.json</code> โดยอัตโนมัติ)</td></tr>
+            <tr><td><code>-quickstart</code></td><td>เปิดหน้านี้แล้วออก</td></tr>
+            <tr><td><code>-version</code></td><td>แสดงเวอร์ชัน</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">6</span><h2>ไฟล์ที่ได้</h2><span class="hint">Output</span></div>
+    <div class="grid2">
+      <div class="card card-pad">
+        <h3 style="margin-top:0">โฟลเดอร์รายงาน</h3>
+        <p class="tiny" style="margin:0 0 10px">ค่าเริ่มต้น: <code>&lt;โฟลเดอร์ exe&gt;\reports\</code><br>ถ้าเขียนไม่ได้จะใช้ <code>%TEMP%\EDR-Reports\</code></p>
+        <ul class="clean">
+          <li><code>edr-report_&lt;HOSTNAME&gt;_&lt;YYYYMMDD-HHMMSS&gt;.html</code> — รายงาน EDR หลัก</li>
+          <li><code>edr-report_&lt;HOSTNAME&gt;_&lt;YYYYMMDD-HHMMSS&gt;.json</code> — ข้อมูลดิบชุดเดียวกัน</li>
+          <li><code>patch-report_&lt;HOSTNAME&gt;_&lt;YYYYMMDD-HHMMSS&gt;.html/.json</code> — รายงาน patch จากเมนู 4</li>
+          <li><code>latest.html</code> / <code>latest.json</code> — สำเนา EDR ล่าสุด</li>
+          <li><code>latest-patch.html</code> / <code>latest-patch.json</code> — สำเนา patch ล่าสุด</li>
+        </ul>
+      </div>
+      <div class="card card-pad">
+        <h3 style="margin-top:0">การอ่านผล</h3>
+        <ul class="clean" style="margin-top:0">
+          <li><b>Active / Running</b> — sensor ทำงานอยู่</li>
+          <li><b>Passive</b> — ทำงานแต่ไม่ใช่ตัวหลัก (เช่น Defender เมื่อมี AV อื่น)</li>
+          <li><b>Stopped / Disabled</b> — ต้องตรวจสอบ (โปรแกรมนี้จะไม่สั่ง start ให้)</li>
+          <li><b>Installed</b> — พบเฉพาะรายการติดตั้ง ไม่พบ service/WSC</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">7</span><h2>แก้ปัญหาที่พบบ่อย</h2><span class="hint">Troubleshooting</span></div>
+    <div class="card card-pad">
+      <div class="grid2">
+        <div class="box">
+          <h3>ขึ้น “collector ล้มเหลว”</h3>
+          <p>ตรวจว่า PowerShell ใช้งานได้: เปิด PowerShell แล้วรัน <code>$PSVersionTable.PSVersion</code> และตรวจว่า ExecutionPolicy ไม่ได้บล็อกแบบเครื่องหมายกลุ่ม (โปรแกรมใช้ <code>-ExecutionPolicy Bypass</code> เฉพาะ process นี้เท่านั้น)</p>
+        </div>
+        <div class="box">
+          <h3>ไม่พบ EDR ทั้งที่ติดตั้งอยู่</h3>
+          <p>ผลิตภัณฑ์บางตัวไม่ลงทะเบียนกับ Security Center หรือซ่อน service — ลองรันแบบ Administrator และตรวจกับ console ของผู้ผลิต ระบบจะแสดง “Installed” หากพบเฉพาะรายการติดตั้ง</p>
+        </div>
+        <div class="box">
+          <h3>Windows Server ไม่มีข้อมูล WSC</h3>
+          <p>Windows Server มักไม่มี namespace <code>root\SecurityCenter2</code> โปรแกรมจะยังตรวจจาก service/driver/process/software และรายงานว่าข้อมูล WSC ไม่พร้อมใช้งาน</p>
+        </div>
+        <div class="box">
+          <h3>Defender แสดง “ปิดใช้งาน”</h3>
+          <p>อาจเป็นเพราะมี AV ตัวอื่นเป็นหลัก (ปกติ) หรือถูกปิดโดยนโยบาย — ดูรายละเอียดในหัวข้อ Microsoft Defender และ alert ในรายงาน</p>
+        </div>
+        <div class="box">
+          <h3>เปิดรายงานไม่ได้ / เขียนไฟล์ไม่ได้</h3>
+          <p>ย้าย exe ไปโฟลเดอร์ที่เขียนได้ เช่น <code>C:\Tools\EDRScan</code> หรือใช้ <code>-out</code> กำหนด path ที่ต้องการ</p>
+        </div>
+        <div class="box">
+          <h3>ตัวอักษรไทยใน console เพี้ยน</h3>
+          <p>แนะนำ Windows Terminal หรือ PowerShell 7 — โปรแกรมตั้ง code page เป็น UTF-8 ให้อัตโนมัติแล้ว บางฟอนต์ของ conhost อาจแสดงไทยไม่ครบ</p>
+        </div>
+        <div class="box">
+          <h3>เมนู 4 ตรวจ patch ไม่สำเร็จ</h3>
+          <p>ตรวจการเชื่อมต่อ WSUS/Windows Update, proxy และนโยบายองค์กร หรือลองรันเป็น Administrator — รายงานจะยังแสดง patch ล่าสุดที่ติดตั้งแล้วให้</p>
+        </div>
+        <div class="box">
+          <h3>จำนวน patch ไม่ตรงกับ Windows Update</h3>
+          <p>ขึ้นกับ WSUS target group, hidden updates และ optional/driver updates — ตัวเลขเป็นผลจาก Windows Update Agent ณ เวลาที่ตรวจ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><span class="num">8</span><h2>คำถามที่พบบ่อย</h2><span class="hint">FAQ</span></div>
+    <div class="card card-pad">
+      <div class="grid2">
+        <div>
+          <h3 style="font-size:14px; margin:0 0 4px">ต้องเป็น Administrator ไหม?</h3>
+          <p class="tiny" style="margin:0 0 16px">ไม่บังคับ แต่แนะนำ เพื่ออ่าน process path และสถานะ Defender ได้ครบ</p>
+          <h3 style="font-size:14px; margin:0 0 4px">กระทบ sensor หรือทำให้ EDR แจ้งเตือนไหม?</h3>
+          <p class="tiny" style="margin:0 0 16px">ไม่มีการเปลี่ยนแปลงสถานะหรือ configuration ใด ๆ กับ sensor — เป็นการอ่านค่าผ่าน API/stdlib ของ Windows เท่านั้น</p>
+          <h3 style="font-size:14px; margin:0 0 4px">ใช้กับ Windows Server ได้ไหม?</h3>
+          <p class="tiny" style="margin:0">ได้ แต่ security center อาจไม่มี ระบบจะ fallback ไปตรวจ service/driver/software</p>
+        </div>
+        <div>
+          <h3 style="font-size:14px; margin:0 0 4px">ข้อมูลถูกส่งออกอินเทอร์เน็ตหรือไม่?</h3>
+          <p class="tiny" style="margin:0 0 16px">เมนู 1–3 ทำงานแบบ offline ทั้งหมด ส่วนเมนู 4 เชื่อมต่อ Windows Update/WSUS เพื่อนับ patch เท่านั้น (ไม่ส่งข้อมูลออกนอกนั้น)</p>
+          <h3 style="font-size:14px; margin:0 0 4px">รายงานเก็บข้อมูลอะไรบ้าง?</h3>
+          <p class="tiny" style="margin:0 0 16px">ชื่อเครื่อง ผู้ใช้ ผลิตภัณฑ์ความปลอดภัย เวอร์ชัน Windows/Patch และหลักฐานเชิงเทคนิค — ไม่มี password หรือข้อมูลธุรกิจ</p>
+          <h3 style="font-size:14px; margin:0 0 4px">เมนู 4 ติดตั้ง patch ให้ไหม?</h3>
+          <p class="tiny" style="margin:0 0 16px">ไม่ — ตรวจและนับเท่านั้น ไม่ดาวน์โหลด/ติดตั้ง/ซ่อน/อนุมัติ update ใด ๆ</p>
+          <h3 style="font-size:14px; margin:0 0 4px">ต้องติดตั้ง Go หรือ PowerShell module เพิ่มไหม?</h3>
+          <p class="tiny" style="margin:0">ไม่ต้อง — ใช้ <code>edrscan.exe</code> ไฟล์เดียว และ PowerShell ที่มากับ Windows</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>EDR/XDR/AV Inventory v1.0 · Read-only endpoint security scanner · Go + PowerShell</div>
+  <div>ดูไฟล์ <code>README.md</code> สำหรับรายละเอียดเชิงเทคนิค</div>
+</footer>
+
+</body>
+</html>
