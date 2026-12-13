@@ -91,4 +91,4 @@ security sensor, and the EDR inventory scan must work fully offline.
 | 5 | Output | HTML + JSON are created with matching host/timestamp names |
 | 6 | Safety | No sensor/service/config change and no network I/O during EDR scan |
 | 7 | Portability | Runs from any writable folder; falls back to `%TEMP%` if needed |
-| 8 | Hygiene | Generated reports and binaries are never committed to the repository |
+| 8 | Hygiene | Generated reports and unversioned binaries are never committed; only the official versioned release binary (`edrscan-v*.exe`) is included |
